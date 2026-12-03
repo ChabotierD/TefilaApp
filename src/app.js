@@ -81,7 +81,7 @@ const PATHS = {
     asher: ['Weekday', 'Shacharit', 'Preparatory Prayers', 'Asher Yatzar'],
     hamazon: ['Berachot', 'Birkat HaMazon'], meein: ['Berachot', 'Birkat Hanehenin', 'Eating'],
     nehenin: ['Berachot', 'Birkat Hanehenin', 'Eating'],
-    bedtime: ['Weekday', 'Maariv', "Keri'at Shema al Hamita"], havdalah: ['Shabbat', 'Havdalah'], candles: null,
+    bedtime: ['Weekday', 'Maariv', "Keri'at Shema al Hamita"], havdalah: ['Shabbat', 'Havdalah'], candles: ['@edot'],
     kabbalat: ['Shabbat', 'Kabbalat Shabbat'], shalom: ['Shabbat', 'Shabbat Evening', 'Shalom Aleichem'], eshet: ['Shabbat', 'Shabbat Evening', 'Eshet Chayil'],
     kiddush: ['Shabbat', 'Shabbat Evening', 'Kiddush'], kiddushDay: ['Shabbat', 'Daytime Meal', 'Kiddusha Rabba']
   }
@@ -360,6 +360,17 @@ async function vRead(arg) {
     <div class="chips" id="chips"></div><section class="card reader" id="rd" style="--fs:${S.scale}"><p class="muted">טוען…</p></section>`;
   try { if (navigator.wakeLock) wake = await navigator.wakeLock.request('screen'); } catch (e) { /* optional */ }
   if (!path) { $('#rd').innerHTML = '<p class="muted">התפילה הזאת לא קיימת בנוסח שנבחר.</p>'; return; }
+  if (path[0] === '@edot') {
+    // the open Ashkenaz source has no candle-lighting order; the blessing itself is the same, so it is taken from the Edot HaMizrach source
+    try {
+      const t = await getText('edot', 'Shabbat Candle Lighting');
+      const line = t.find((x) => x.replace(/[\u0591-\u05C7]/g, '').includes('להדליק נר של שבת')) || '';
+      const seg = line.split(/<br>\s*<br>/)[0];
+      if (!seg) throw new Error('missing');
+      $('#rd').innerHTML = `<p class="${lineClass(seg)}">${seg}</p><p class="inst">הברכה זהה בכל הנוסחים. היא מובאת כאן מתוך סידור עדות המזרח, כי במקור הפתוח של נוסח אשכנז סדר הדלקת הנרות חסר.</p>`;
+    } catch (e) { $('#rd').innerHTML = '<p class="muted">לא הצלחתי לטעון את הברכה. צריך חיבור לרשת בפעם הראשונה.</p>'; }
+    return;
+  }
   try {
     const ix = await getIndex(n), node = findNode(ix, path);
     if (!node) throw new Error('missing');
@@ -442,8 +453,7 @@ function vShabbat() {
   <div class="two"><section class="hero small"><span class="k">כניסת שבת</span><h2>${fmt(s.candle)}</h2><span class="l">${day(s.candle)}, הדלקת נרות</span></section>
   <section class="card small"><span class="k gold">צאת שבת</span><h2>${fmt(s.havdalah)}</h2><span class="l">${s.havdalah && s.havdalah.getDay() === 6 ? 'מוצאי שבת' : day(s.havdalah)}, הבדלה</span></section></div>
   <p class="note">הדלקת נרות ${S.candle} דקות לפני השקיעה. <a href="#settings">לשינוי לפי מנהג המקום</a></p>
-  <div class="card list">${['candles', 'kabbalat', 'shalom', 'eshet', 'kiddush', 'kiddushDay', 'hamazon', 'havdalah'].filter((k) => PATHS[S.nusach][k]).map((k) => `<a href="#read/${k}"><span>${k === 'candles' ? 'סדר הדלקת נרות שבת' : LABELS[k]}</span></a>`).join('')}</div>
-  ${PATHS[S.nusach].candles ? '' : '<p class="note">במקור הפתוח של נוסח אשכנז אין סדר הדלקת נרות שבת, ולכן הוא לא מופיע כאן. שאר תפילות השבת נמצאות בסידור, תחת "כל הסידור".</p>'}`;
+  <div class="card list">${['candles', 'kabbalat', 'shalom', 'eshet', 'kiddush', 'kiddushDay', 'hamazon', 'havdalah'].filter((k) => PATHS[S.nusach][k]).map((k) => `<a href="#read/${k}"><span>${k === 'candles' ? 'סדר הדלקת נרות שבת' : LABELS[k]}</span></a>`).join('')}</div>`;
 }
 
 function vSettings() {
@@ -475,7 +485,8 @@ async function downloadAll() {
   const msg = $('#dlmsg'), n = S.nusach;
   try {
     const ix = await getIndex(n);
-    const keys = Object.keys(PATHS[n]).filter((k) => PATHS[n][k]);
+    const keys = Object.keys(PATHS[n]).filter((k) => PATHS[n][k] && PATHS[n][k][0] !== '@edot');
+    if (n === 'ashkenaz') { try { await getText('edot', 'Shabbat Candle Lighting'); } catch (e) { /* fetched again on demand */ } }
     let all = [];
     for (const k of keys) { const node = findNode(ix, PATHS[n][k]); if (node) all = all.concat(leaves(node, PATHS[n][k])); }
     const refs = [...new Set(all.map((x) => x.ref))];
