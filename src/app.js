@@ -96,8 +96,8 @@ const LABELS = {
 // parts of longer Edot HaMizrach sections that people look for on their own
 const SEGS = {
   kaddish: [
-    { title: 'קדיש על ישראל', ref: "Weekday Shacharit, Kaveh", start: /קדיש.{0,10}על ישראל/, end: /^עושה שלום/ },
-    { title: 'קדיש תתקבל', ref: 'Weekday Shacharit, Uva LeSion', start: /קדיש תתקבל/, end: /^עושה שלום/ }
+    { title: 'קדיש על ישראל', ref: "Weekday Shacharit, Kaveh", start: /קדיש.{0,10}על ישראל/, end: /עושה שלום/ },
+    { title: 'קדיש תתקבל', ref: 'Weekday Shacharit, Uva LeSion', start: /קדיש תתקבל/, end: /עושה שלום/ }
   ],
   hashkava: [{ title: 'השכבה', ref: 'Fast Days and Mourning, Mourning', start: /^השכבה לאיש/, end: null }]
 };
