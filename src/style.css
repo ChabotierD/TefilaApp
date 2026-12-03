@@ -109,3 +109,6 @@ nav a.cur{color:#7A5A12;font-weight:700}
 .reader .hd{font-family:Heebo,sans-serif;font-size:calc(15px * var(--fs,1));font-weight:700;color:#1F3F73}
 .reader .hd big,.reader .hd b{font-size:inherit;font-weight:inherit}
 .reader .inst b{font-weight:500}
+.reader .soft{font-size:calc(19px * var(--fs,1));line-height:1.7}
+.reader .soft small{font:inherit;color:inherit}
+.reader .soft small small{font-family:Heebo,sans-serif;font-size:calc(14px * var(--fs,1));color:#55627A}

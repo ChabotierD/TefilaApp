@@ -138,7 +138,8 @@ function lineClass(html) {
   if (/^\s*<big>/.test(html)) return 'hd';
   let out = html, prev;
   do { prev = out; out = out.replace(/<small>(?:(?!<small>|<\/small>)[\s\S])*<\/small>/g, ''); } while (out !== prev);
-  return hasNikud(out) ? 'txt' : 'inst';
+  if (hasNikud(out)) return 'txt';
+  return hasNikud(html) ? 'soft' : 'inst';
 }
 async function getText(nusach, ref) {
   const full = BOOK[nusach] + ', ' + ref;
