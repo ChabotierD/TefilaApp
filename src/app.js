@@ -71,7 +71,9 @@ const PATHS = {
     shacharit: ['Weekday Shacharit'], mincha: ['Weekday Mincha'], arvit: ['Weekday Arvit'],
     modeh: ['Preparatory Prayers', 'Modeh Ani'], asher: ['Preparatory Prayers', 'Morning Blessings'],
     hamazon: ['Post Meal Blessing'], meein: ['Al Hamihya'], nehenin: ['Blessings on Enjoyments'],
-    bedtime: ['Bedtime Shema'], havdalah: ['Havdalah'], candles: ['Shabbat Candle Lighting']
+    bedtime: ['Bedtime Shema'], havdalah: ['Havdalah'], candles: ['Shabbat Candle Lighting'],
+    kabbalat: ['Kabbalat Shabbat'], shalom: ['Shabbat Evening', 'Shalom Alekhem'], eshet: ['Shabbat Evening', 'Eshet Hayil'],
+    kiddush: ['Shabbat Evening', 'Kiddush'], kiddushDay: ['Daytime Meal', 'Kiddush']
   },
   ashkenaz: {
     shacharit: ['Weekday', 'Shacharit'], mincha: ['Weekday', 'Minchah'], arvit: ['Weekday', 'Maariv'],
@@ -79,13 +81,16 @@ const PATHS = {
     asher: ['Weekday', 'Shacharit', 'Preparatory Prayers', 'Asher Yatzar'],
     hamazon: ['Berachot', 'Birkat HaMazon'], meein: ['Berachot', 'Birkat Hanehenin', 'Eating'],
     nehenin: ['Berachot', 'Birkat Hanehenin', 'Eating'],
-    bedtime: ['Weekday', 'Maariv', "Keri'at Shema al Hamita"], havdalah: ['Shabbat', 'Havdalah'], candles: null
+    bedtime: ['Weekday', 'Maariv', "Keri'at Shema al Hamita"], havdalah: ['Shabbat', 'Havdalah'], candles: null,
+    kabbalat: ['Shabbat', 'Kabbalat Shabbat'], shalom: ['Shabbat', 'Shabbat Evening', 'Shalom Aleichem'], eshet: ['Shabbat', 'Shabbat Evening', 'Eshet Chayil'],
+    kiddush: ['Shabbat', 'Shabbat Evening', 'Kiddush'], kiddushDay: ['Shabbat', 'Daytime Meal', 'Kiddusha Rabba']
   }
 };
 const LABELS = {
   shacharit: 'שחרית', mincha: 'מנחה', arvit: 'ערבית', modeh: 'מודה אני', asher: 'אשר יצר',
   hamazon: 'ברכת המזון', meein: 'מעין שלוש', nehenin: 'ברכות הנהנין', bedtime: 'קריאת שמע שעל המיטה',
-  havdalah: 'הבדלה', candles: 'הדלקת נרות שבת'
+  havdalah: 'הבדלה', candles: 'הדלקת נרות שבת',
+  kabbalat: 'קבלת שבת', shalom: 'שלום עליכם', eshet: 'אשת חיל', kiddush: 'קידוש ליל שבת', kiddushDay: 'קידוש היום'
 };
 
 async function api(path) {
@@ -124,14 +129,25 @@ const flat = (t) => (Array.isArray(t) ? t.flatMap(flat) : (t == null || t === ''
 function clean(s) {
   return s.replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&thinsp;/g, ' ').replace(/\s+/g, ' ').trim();
 }
+// keep only the source's own emphasis and instruction tags; everything else becomes plain text
+function safeHtml(s) {
+  const t = String(s).replace(/<(?!\/?(?:b|big|small|br)\s*\/?>)[^>]*>/gi, ' ').replace(/&nbsp;|&thinsp;/g, ' ');
+  return esc(t).replace(/&lt;(\/?)(b|big|small)&gt;/gi, '<$1$2>').replace(/&lt;br\s*\/?&gt;/gi, '<br>').replace(/&amp;(quot|amp|lt|gt);/g, '&$1;').replace(/\s+/g, ' ').trim();
+}
+function lineClass(html) {
+  if (/^\s*<big>/.test(html)) return 'hd';
+  let out = html, prev;
+  do { prev = out; out = out.replace(/<small>(?:(?!<small>|<\/small>)[\s\S])*<\/small>/g, ''); } while (out !== prev);
+  return hasNikud(out) ? 'txt' : 'inst';
+}
 async function getText(nusach, ref) {
   const full = BOOK[nusach] + ', ' + ref;
-  const key = 't:' + full;
+  const key = 'h:' + full;
   let t = await kv.get(key);
   if (!t) {
-    const j = await api('/api/v3/texts/' + encodeURIComponent(full) + '?version=hebrew&return_format=text_only');
+    const j = await api('/api/v3/texts/' + encodeURIComponent(full) + '?version=hebrew');
     if (j.error || !j.versions || !j.versions[0]) throw new Error('missing');
-    t = flat(j.versions[0].text).map(clean).filter(Boolean);
+    t = flat(j.versions[0].text).map(safeHtml).filter((x) => x.replace(/<[^>]+>/g, '').trim());
     await kv.set(key, t);
   }
   return t;
@@ -292,7 +308,7 @@ async function vToday() {
   try {
     const v = await dailyVerses(now);
     const el = $('#teh .verse');
-    if (el) { el.classList.remove('muted'); el.innerHTML = `<b>${gematriya(v[0].ch)}, ${gematriya(v[0].v)}</b> ${esc(v[0].text)}`; }
+    if (el) { el.classList.remove('muted'); el.innerHTML = `<span class="ref">${gematriya(v[0].ch)}, ${gematriya(v[0].v)}</span> ${esc(v[0].text)}`; }
   } catch (e) { const el = $('#teh .verse'); if (el) el.textContent = 'אין חיבור לרשת כרגע.'; }
 }
 
@@ -301,7 +317,7 @@ async function vTehillim() {
   view().innerHTML = header('תהילים היומי', 'חמישה פסוקים בכל יום, לפי הסדר') + '<section class="card reader" id="tv"><p class="muted">טוען…</p></section><p class="note">מחר ממשיכים מהפסוק הבא.</p>';
   try {
     const v = await dailyVerses(new Date());
-    $('#tv').innerHTML = v.map((x) => `<p class="txt"><b>${gematriya(x.ch)}, ${gematriya(x.v)}</b> ${esc(x.text)}</p>`).join('');
+    $('#tv').innerHTML = v.map((x) => `<p class="txt"><span class="ref">${gematriya(x.ch)}, ${gematriya(x.v)}</span> ${esc(x.text)}</p>`).join('');
   } catch (e) { $('#tv').innerHTML = '<p class="muted">לא הצלחתי לטעון את הפסוקים. צריך חיבור לרשת בפעם הראשונה.</p>'; }
 }
 
@@ -357,7 +373,7 @@ async function vRead(arg) {
         const i = next++, box = $('#s' + i);
         try {
           const t = await getText(n, ls2[i].ref);
-          if (box) box.innerHTML = (multi ? `<h4>${esc(ls2[i].he)}</h4>` : '') + t.map((s) => `<p class="${hasNikud(s) ? 'txt' : 'inst'}">${esc(s)}</p>`).join('');
+          if (box) box.innerHTML = (multi ? `<h4>${esc(ls2[i].he)}</h4>` : '') + t.map((s) => `<p class="${lineClass(s)}">${s}</p>`).join('');
         } catch (e) { if (box) box.querySelector('.muted').textContent = 'החלק הזה לא נטען. בדוק את החיבור לרשת.'; }
       }
     };
@@ -425,7 +441,8 @@ function vShabbat() {
   <div class="two"><section class="hero small"><span class="k">כניסת שבת</span><h2>${fmt(s.candle)}</h2><span class="l">${day(s.candle)}, הדלקת נרות</span></section>
   <section class="card small"><span class="k gold">צאת שבת</span><h2>${fmt(s.havdalah)}</h2><span class="l">${s.havdalah && s.havdalah.getDay() === 6 ? 'מוצאי שבת' : day(s.havdalah)}, הבדלה</span></section></div>
   <p class="note">הדלקת נרות ${S.candle} דקות לפני השקיעה. <a href="#settings">לשינוי לפי מנהג המקום</a></p>
-  <div class="card list">${PATHS[S.nusach].candles ? '<a href="#read/candles"><span>סדר הדלקת נרות שבת</span></a>' : ''}<a href="#read/hamazon"><span>ברכת המזון</span></a><a href="#read/havdalah"><span>סדר הבדלה</span></a></div>`;
+  <div class="card list">${['candles', 'kabbalat', 'shalom', 'eshet', 'kiddush', 'kiddushDay', 'hamazon', 'havdalah'].filter((k) => PATHS[S.nusach][k]).map((k) => `<a href="#read/${k}"><span>${k === 'candles' ? 'סדר הדלקת נרות שבת' : LABELS[k]}</span></a>`).join('')}</div>
+  ${PATHS[S.nusach].candles ? '' : '<p class="note">במקור הפתוח של נוסח אשכנז אין סדר הדלקת נרות שבת, ולכן הוא לא מופיע כאן. שאר תפילות השבת נמצאות בסידור, תחת "כל הסידור".</p>'}`;
 }
 
 function vSettings() {
