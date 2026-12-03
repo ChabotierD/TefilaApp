@@ -112,3 +112,8 @@ nav a.cur{color:#7A5A12;font-weight:700}
 .reader .soft{font-size:calc(19px * var(--fs,1));line-height:1.7}
 .reader .soft small{font:inherit;color:inherit}
 .reader .soft small small{font-family:Heebo,sans-serif;font-size:calc(14px * var(--fs,1));color:#55627A}
+.pgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.pgrid a{min-height:46px;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid #DDE3EC;border-radius:10px;font-family:'Frank Ruhl Libre',serif;font-size:17px;color:#14233F}
+.pnav{display:flex;justify-content:space-between}
+.pnav a{min-height:44px;display:flex;align-items:center;font-weight:500;font-size:14px}
+nav a{min-width:48px}

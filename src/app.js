@@ -1,6 +1,4 @@
 import { HDate, Location, Zmanim, HebrewCalendar, flags, gematriya } from '@hebcal/core';
-import { TERMS_HE, TERMS_EN } from './terms.js';
-
 /* ---------- small helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -73,7 +71,8 @@ const PATHS = {
     hamazon: ['Post Meal Blessing'], meein: ['Al Hamihya'], nehenin: ['Blessings on Enjoyments'],
     bedtime: ['Bedtime Shema'], havdalah: ['Havdalah'], candles: ['Shabbat Candle Lighting'],
     kabbalat: ['Kabbalat Shabbat'], shalom: ['Shabbat Evening', 'Shalom Alekhem'], eshet: ['Shabbat Evening', 'Eshet Hayil'],
-    kiddush: ['Shabbat Evening', 'Kiddush'], kiddushDay: ['Daytime Meal', 'Kiddush']
+    kiddush: ['Shabbat Evening', 'Kiddush'], kiddushDay: ['Daytime Meal', 'Kiddush'],
+    kaddish: ['@seg'], hashkava: ['@seg']
   },
   ashkenaz: {
     shacharit: ['Weekday', 'Shacharit'], mincha: ['Weekday', 'Minchah'], arvit: ['Weekday', 'Maariv'],
@@ -83,15 +82,26 @@ const PATHS = {
     nehenin: ['Berachot', 'Birkat Hanehenin', 'Eating'],
     bedtime: ['Weekday', 'Maariv', "Keri'at Shema al Hamita"], havdalah: ['Shabbat', 'Havdalah'], candles: ['@edot'],
     kabbalat: ['Shabbat', 'Kabbalat Shabbat'], shalom: ['Shabbat', 'Shabbat Evening', 'Shalom Aleichem'], eshet: ['Shabbat', 'Shabbat Evening', 'Eshet Chayil'],
-    kiddush: ['Shabbat', 'Shabbat Evening', 'Kiddush'], kiddushDay: ['Shabbat', 'Daytime Meal', 'Kiddusha Rabba']
+    kiddush: ['Shabbat', 'Shabbat Evening', 'Kiddush'], kiddushDay: ['Shabbat', 'Daytime Meal', 'Kiddusha Rabba'],
+    kaddish: ['Kaddish'], hashkava: null
   }
 };
 const LABELS = {
   shacharit: 'שחרית', mincha: 'מנחה', arvit: 'ערבית', modeh: 'מודה אני', asher: 'אשר יצר',
   hamazon: 'ברכת המזון', meein: 'מעין שלוש', nehenin: 'ברכות הנהנין', bedtime: 'קריאת שמע שעל המיטה',
   havdalah: 'הבדלה', candles: 'הדלקת נרות שבת',
-  kabbalat: 'קבלת שבת', shalom: 'שלום עליכם', eshet: 'אשת חיל', kiddush: 'קידוש ליל שבת', kiddushDay: 'קידוש היום'
+  kabbalat: 'קבלת שבת', shalom: 'שלום עליכם', eshet: 'אשת חיל', kiddush: 'קידוש ליל שבת', kiddushDay: 'קידוש היום', kaddish: 'קדיש', hashkava: 'השכבה'
 };
+
+// parts of longer Edot HaMizrach sections that people look for on their own
+const SEGS = {
+  kaddish: [
+    { title: 'קדיש על ישראל', ref: "Weekday Shacharit, Kaveh", start: /קדיש.{0,10}על ישראל/, end: /^עושה שלום/ },
+    { title: 'קדיש תתקבל', ref: 'Weekday Shacharit, Uva LeSion', start: /קדיש תתקבל/, end: /^עושה שלום/ }
+  ],
+  hashkava: [{ title: 'השכבה', ref: 'Fast Days and Mourning, Mourning', start: /^השכבה לאיש/, end: null }]
+};
+const plain = (h) => h.replace(/<[^>]+>/g, '').replace(/&quot;/g, '"').replace(/[\u0591-\u05C7]/g, '').trim();
 
 async function api(path) {
   const r = await fetch('https://www.sefaria.org' + path);
@@ -304,7 +314,7 @@ async function vToday() {
   <div class="nextline"><span>אחריה: ${esc(p.next)}</span><span>${esc(p.nextLine)}</span></div>
   <section class="card"><h3>זמני היום</h3><div class="zgrid">${rows.map((r) => `<div><span>${r[0]}</span><span>${fmt(r[1])}</span></div>`).join('')}</div>
   ${l.isDefault ? '<p class="note">הזמנים לפי נתניה. <a href="#settings">לעדכון לפי המיקום שלך</a></p>' : ''}</section>
-  <section class="card" id="teh"><div class="row"><h3>תהילים היומי</h3><a href="#tehillim">לחמשת הפסוקים</a></div><p class="verse muted">טוען…</p></section>
+  <section class="card" id="teh"><div class="row"><h3>תהילים היומי</h3><a href="#tehillim5">לחמשת הפסוקים</a></div><p class="verse muted">טוען…</p></section>
   <div class="foot"><a class="settings" href="#settings">הגדרות</a><a class="settings" href="#terms">תנאי שימוש ופרטיות</a></div>`;
   try {
     const v = await dailyVerses(now);
@@ -313,19 +323,156 @@ async function vToday() {
   } catch (e) { const el = $('#teh .verse'); if (el) el.textContent = 'אין חיבור לרשת כרגע.'; }
 }
 
-async function vTehillim() {
-  setTab('today');
-  view().innerHTML = header('תהילים היומי', 'חמישה פסוקים בכל יום, לפי הסדר') + '<section class="card reader" id="tv"><p class="muted">טוען…</p></section><p class="note">מחר ממשיכים מהפסוק הבא.</p>';
+async function vTehillim5() {
+  setTab('tehillim');
+  view().innerHTML = header('תהילים היומי', 'חמישה פסוקים בכל יום, לפי הסדר') + '<a class="back" href="#tehillim">חזרה לתהילים</a><section class="card reader" id="tv"><p class="muted">טוען…</p></section><p class="note">מחר ממשיכים מהפסוק הבא.</p>';
   try {
     const v = await dailyVerses(new Date());
     $('#tv').innerHTML = v.map((x) => `<p class="txt"><span class="ref">${gematriya(x.ch)}, ${gematriya(x.v)}</span> ${esc(x.text)}</p>`).join('');
   } catch (e) { $('#tv').innerHTML = '<p class="muted">לא הצלחתי לטעון את הפסוקים. צריך חיבור לרשת בפעם הראשונה.</p>'; }
 }
 
+/* ---------- the book of Tehillim ---------- */
+const BY_MONTH = [[1, 9], [10, 17], [18, 22], [23, 28], [29, 34], [35, 38], [39, 43], [44, 48], [49, 54], [55, 59], [60, 65], [66, 68], [69, 71], [72, 76], [77, 78], [79, 82], [83, 87], [88, 89], [90, 96], [97, 103], [104, 105], [106, 107], [108, 112], [113, 118], '119:1-96', '119:97-176', [120, 134], [135, 139], [140, 144], [145, 150]];
+const BY_WEEK = [[1, 29], [30, 50], [51, 72], [73, 89], [90, 106], [107, 119], [120, 150]];
+const KNOWN = [[23, 'מזמור לדוד, ה׳ רעי'], [20, 'יענך ה׳ ביום צרה'], [27, 'אחת שאלתי מאת ה׳'], [91, 'יושב בסתר עליון'], [100, 'מזמור לתודה'], [121, 'אשא עיני אל ההרים'], [130, 'ממעמקים קראתיך ה׳'], [142, 'בהיותו במערה תפילה'], [150, 'הללו אל בקדשו']];
+const TIKKUN = [16, 32, 41, 42, 59, 77, 90, 105, 137, 150];
+const rangeArg = (r) => (typeof r === 'string' ? r : r[0] + '-' + r[1]);
+function rangeLabel(r) {
+  if (typeof r === 'string') { const m = r.match(/^(\d+):(\d+)-(\d+)$/); return 'פרק ' + gematriya(Number(m[1])) + ', פסוקים ' + gematriya(Number(m[2])) + '–' + gematriya(Number(m[3])); }
+  return r[0] === r[1] ? 'פרק ' + gematriya(r[0]) : 'פרקים ' + gematriya(r[0]) + '–' + gematriya(r[1]);
+}
+function vTehillim() {
+  setTab('tehillim');
+  const now = new Date(), z = zmanim(now);
+  let hd = new HDate(now);
+  if (now > z.sunset) hd = hd.next();
+  const dom = hd.getDate(), short = hd.daysInMonth() === 29 && dom === 29;
+  const month = short ? [140, 150] : BY_MONTH[dom - 1];
+  // the weekly portion follows the Hebrew day, which starts at sunset
+  const wd = (now.getDay() + (now > z.sunset ? 1 : 0)) % 7, week = BY_WEEK[wd];
+  const cells = [];
+  for (let i = 1; i <= 150; i++) cells.push(`<a href="#ps/${i}">${gematriya(i)}</a>`);
+  view().innerHTML = header('תהילים', 'ספר תהילים, מאה וחמישים פרקים') + `
+  <section><h3>תהילים להיום</h3><div class="card list">
+    <a href="#ps/${rangeArg(month)}"><span>ליום ${gematriya(dom)} בחודש</span><small>${rangeLabel(month)}${short ? ' (חודש חסר)' : ''}</small></a>
+    <a href="#ps/${rangeArg(week)}"><span>ליום ${wd === 6 ? 'שבת' : DAYS[wd]}</span><small>${rangeLabel(week)}</small></a>
+    <a href="#tehillim5"><span>חמישה פסוקים ביום</span><small>לפי הסדר</small></a>
+  </div></section>
+  <section><h3>מזמורים</h3><div class="card list">
+    ${KNOWN.map((k) => `<a href="#ps/${k[0]}"><span>${k[1]}</span><small>פרק ${gematriya(k[0])}</small></a>`).join('')}
+    <a href="#ps/${TIKKUN.join(',')}"><span>תיקון הכללי</span><small>עשרה מזמורים</small></a>
+  </div></section>
+  <section><h3>כל הפרקים</h3><div class="pgrid">${cells.join('')}</div></section>
+  <section><div class="card pad"><p>כל פרק נשמר בטלפון אחרי הפתיחה הראשונה. אפשר להוריד את כל הספר מראש לשימוש בלי רשת.</p><button class="btn dark" id="dlps">הורד את כל ספר תהילים</button><p class="note" id="dlpsmsg"></p></div></section>`;
+}
+async function vPsalms(arg) {
+  setTab('tehillim');
+  let from, to, v1 = 1, v2 = Infinity, label, listed = null;
+  const m = arg.match(/^(\d+):(\d+)-(\d+)$/), r = arg.match(/^(\d+)-(\d+)$/);
+  if (/^\d+(,\d+)+$/.test(arg)) {
+    listed = arg.split(',').map(Number).filter((c) => c >= 1 && c <= 150);
+    from = listed[0]; to = listed[listed.length - 1];
+    label = arg === TIKKUN.join(',') ? 'תיקון הכללי' : 'מזמורים';
+  } else if (m) { from = to = Number(m[1]); v1 = Number(m[2]); v2 = Number(m[3]); label = rangeLabel(arg); }
+  else if (r) { from = Number(r[1]); to = Number(r[2]); label = rangeLabel([from, to]); }
+  else { from = to = Number(arg); label = 'פרק ' + gematriya(from || 1); }
+  if (!listed && !(from >= 1 && to <= 150 && from <= to)) { from = to = 1; label = 'פרק ' + gematriya(1); }
+  const single = from === to && !m && !listed;
+  view().innerHTML = `<header class="top"><div><span class="sub">תהילים</span><h1>${esc(label)}</h1></div>
+    <div class="sizes"><button data-size="-1" aria-label="הקטן אותיות">א</button><button data-size="1" class="big" aria-label="הגדל אותיות">א</button></div></header>
+    <a class="back" href="#tehillim">חזרה לתהילים</a>
+    <section class="card reader" id="rd" style="--fs:${S.scale}"></section>
+    ${single ? `<div class="pnav">${from > 1 ? `<a href="#ps/${from - 1}">הפרק הקודם</a>` : '<span></span>'}${from < 150 ? `<a href="#ps/${from + 1}">הפרק הבא</a>` : '<span></span>'}</div>` : ''}`;
+  try { if (navigator.wakeLock) wake = await navigator.wakeLock.request('screen'); } catch (e) { /* optional */ }
+  const chs = listed ? listed.slice() : [];
+  if (!listed) for (let c = from; c <= to; c++) chs.push(c);
+  const multi = chs.length > 1;
+  $('#rd').innerHTML = chs.map((c) => `<div id="c${c}" class="sec">${multi ? `<h4>פרק ${gematriya(c)}</h4>` : ''}<p class="muted">טוען…</p></div>`).join('');
+  let next = 0;
+  const worker = async () => {
+    while (next < chs.length) {
+      const c = chs[next++], box = $('#c' + c);
+      try {
+        const t = await psalm(c);
+        const lines = t.map((x, i) => [i + 1, x]).filter((x) => x[0] >= v1 && x[0] <= v2);
+        if (box) box.innerHTML = (multi ? `<h4>פרק ${gematriya(c)}</h4>` : '') + lines.map((x) => `<p class="txt"><span class="ref">${gematriya(x[0])}</span> ${esc(x[1])}</p>`).join('');
+      } catch (e) { if (box) box.querySelector('.muted').textContent = 'הפרק לא נטען. בדוק את החיבור לרשת.'; }
+    }
+  };
+  await Promise.all([worker(), worker(), worker(), worker()]);
+}
+async function downloadPsalms() {
+  const msg = $('#dlpsmsg');
+  let i = 1, done = 0, failed = 0;
+  const worker = async () => { while (i <= 150) { const c = i++; try { await psalm(c); } catch (e) { failed++; } done++; if (msg) msg.textContent = 'מוריד… ' + done + ' מתוך 150'; } };
+  await Promise.all([worker(), worker(), worker(), worker()]);
+  if (msg) msg.textContent = failed ? ('ירדו ' + (150 - failed) + ' מתוך 150 פרקים. ' + failed + ' נכשלו, אפשר לנסות שוב.') : 'כל 150 הפרקים שמורים בטלפון.';
+}
+
+/* ---------- weekly Torah portion ---------- */
+const TORAH = { Genesis: 'בראשית', Exodus: 'שמות', Leviticus: 'ויקרא', Numbers: 'במדבר', Deuteronomy: 'דברים' };
+const ALIYOT = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שביעי', 'מפטיר'];
+function heRange(ref) {
+  const m = ref.match(/^([A-Za-z ]+) (\d+):(\d+)-(\d+):(\d+)$/);
+  if (!m || !TORAH[m[1]]) return ref;
+  return TORAH[m[1]] + ' ' + gematriya(Number(m[2])) + ', ' + gematriya(Number(m[3])) + ' – ' + gematriya(Number(m[4])) + ', ' + gematriya(Number(m[5]));
+}
+async function getParasha() {
+  const d = new Date(), key = 'par:' + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  let p = await kv.get(key);
+  if (!p) {
+    const il = tzid() === 'Asia/Jerusalem';
+    const j = await api('/api/calendars?timezone=' + encodeURIComponent(tzid()) + '&diaspora=' + (il ? 0 : 1));
+    const items = j.calendar_items || [];
+    const par = items.find((x) => x.title && x.title.en === 'Parashat Hashavua');
+    const haf = items.find((x) => x.title && x.title.en === 'Haftarah');
+    if (!par) throw new Error('missing');
+    p = { name: par.displayValue.he, ref: par.ref, heRef: par.heRef, aliyot: (par.extraDetails && par.extraDetails.aliyot) || [], haf: haf ? { ref: haf.ref, he: haf.displayValue.he } : null };
+    await kv.set(key, p);
+  }
+  return p;
+}
+async function torahText(ref) {
+  const key = 'tn:' + ref;
+  let t = await kv.get(key);
+  if (!t) {
+    const j = await api('/api/v3/texts/' + encodeURIComponent(ref) + '?version=hebrew&return_format=text_only');
+    if (j.error || !j.versions || !j.versions[0]) throw new Error('missing');
+    t = flat(j.versions[0].text).map((x) => clean(x.replace(/[\u0591-\u05AF\u05BD\u05C0]/g, '').replace(/\{[פס]\}/g, ''))).filter(Boolean);
+    await kv.set(key, t);
+  }
+  return t;
+}
+async function vParasha() {
+  setTab('shabbat');
+  view().innerHTML = header('פרשת השבוע', 'קריאת התורה לשבת הקרובה') + '<a class="back" href="#shabbat">חזרה לשבת</a><div class="card list" id="par"><p class="muted">טוען…</p></div>';
+  try {
+    const p = await getParasha();
+    $('.top h1').textContent = 'פרשת ' + p.name;
+    $('.top .sub').textContent = p.heRef || '';
+    const link = (ref, label, small) => `<a href="#torah/${encodeURIComponent(ref)}|${encodeURIComponent(label)}"><span>${esc(label)}</span><small>${esc(small)}</small></a>`;
+    $('#par').innerHTML = link(p.ref, 'כל הפרשה', '') + p.aliyot.map((r, i) => link(r, ALIYOT[i] || ('עלייה ' + (i + 1)), heRange(r))).join('') + (p.haf ? link(p.haf.ref, 'הפטרה', p.haf.he || '') : '');
+  } catch (e) { $('#par').innerHTML = '<p class="muted">לא הצלחתי לטעון את פרשת השבוע. צריך חיבור לרשת.</p>'; }
+}
+async function vTorah(arg) {
+  setTab('shabbat');
+  const parts = arg.split('|'), ref = decodeURIComponent(parts[0] || ''), label = decodeURIComponent(parts[1] || 'קריאה');
+  view().innerHTML = `<header class="top"><div><span class="sub">${esc(heRange(ref))}</span><h1>${esc(label)}</h1></div>
+    <div class="sizes"><button data-size="-1" aria-label="הקטן אותיות">א</button><button data-size="1" class="big" aria-label="הגדל אותיות">א</button></div></header>
+    <a class="back" href="#parasha">חזרה לפרשה</a>
+    <section class="card reader" id="rd" style="--fs:${S.scale}"><p class="muted">טוען…</p></section>`;
+  try { if (navigator.wakeLock) wake = await navigator.wakeLock.request('screen'); } catch (e) { /* optional */ }
+  try {
+    const t = await torahText(ref);
+    $('#rd').innerHTML = t.map((x) => `<p class="txt">${esc(x)}</p>`).join('');
+  } catch (e) { $('#rd').innerHTML = '<p class="muted">הקריאה לא נטענה. בדוק את החיבור לרשת.</p>'; }
+}
+
 async function vSiddur(pathStr) {
   setTab('siddur');
   const n = S.nusach;
-  const quick = ['modeh', 'asher', 'hamazon', 'meein', 'bedtime', 'havdalah', 'candles'].filter((k) => PATHS[n][k]);
+  const quick = ['modeh', 'asher', 'hamazon', 'meein', 'bedtime', 'havdalah', 'candles', 'kaddish', 'hashkava'].filter((k) => PATHS[n][k]);
   const nus = `<div class="seg">${Object.keys(BOOK).map((k) => `<button data-nusach="${k}" aria-pressed="${k === n}">${NUSACH_HE[k]}</button>`).join('')}</div>`;
   if (!pathStr) {
     view().innerHTML = header('סידור', 'תפילות וברכות') + nus + `
@@ -360,6 +507,22 @@ async function vRead(arg) {
     <div class="chips" id="chips"></div><section class="card reader" id="rd" style="--fs:${S.scale}"><p class="muted">טוען…</p></section>`;
   try { if (navigator.wakeLock) wake = await navigator.wakeLock.request('screen'); } catch (e) { /* optional */ }
   if (!path) { $('#rd').innerHTML = '<p class="muted">התפילה הזאת לא קיימת בנוסח שנבחר.</p>'; return; }
+  if (path[0] === '@seg') {
+    const segs = SEGS[arg] || [];
+    $('#rd').innerHTML = segs.map((g, i) => `<div id="s${i}" class="sec">${segs.length > 1 ? `<h4>${g.title}</h4>` : ''}<p class="muted">טוען…</p></div>`).join('');
+    for (let i = 0; i < segs.length; i++) {
+      const g = segs[i], box = $('#s' + i);
+      try {
+        const t = await getText('edot', g.ref);
+        const a = t.findIndex((x) => g.start.test(plain(x)));
+        if (a < 0) throw new Error('missing');
+        let b = t.length - 1;
+        if (g.end) { b = Math.min(t.length - 1, a + 8); for (let k = a + 1; k <= Math.min(t.length - 1, a + 8); k++) if (g.end.test(plain(t[k]))) { b = k; break; } }
+        if (box) box.innerHTML = (segs.length > 1 ? `<h4>${g.title}</h4>` : '') + t.slice(a, b + 1).map((x) => `<p class="${lineClass(x)}">${x}</p>`).join('');
+      } catch (e) { if (box) box.querySelector('.muted').textContent = 'החלק הזה לא נטען. בדוק את החיבור לרשת.'; }
+    }
+    return;
+  }
   if (path[0] === '@edot') {
     // the open Ashkenaz source has no candle-lighting order; the blessing itself is the same, so it is taken from the Edot HaMizrach source
     try {
@@ -453,7 +616,7 @@ function vShabbat() {
   <div class="two"><section class="hero small"><span class="k">כניסת שבת</span><h2>${fmt(s.candle)}</h2><span class="l">${day(s.candle)}, הדלקת נרות</span></section>
   <section class="card small"><span class="k gold">צאת שבת</span><h2>${fmt(s.havdalah)}</h2><span class="l">${s.havdalah && s.havdalah.getDay() === 6 ? 'מוצאי שבת' : day(s.havdalah)}, הבדלה</span></section></div>
   <p class="note">הדלקת נרות ${S.candle} דקות לפני השקיעה. <a href="#settings">לשינוי לפי מנהג המקום</a></p>
-  <div class="card list">${['candles', 'kabbalat', 'shalom', 'eshet', 'kiddush', 'kiddushDay', 'hamazon', 'havdalah'].filter((k) => PATHS[S.nusach][k]).map((k) => `<a href="#read/${k}"><span>${k === 'candles' ? 'סדר הדלקת נרות שבת' : LABELS[k]}</span></a>`).join('')}</div>`;
+  <div class="card list"><a href="#parasha"><span>פרשת השבוע</span><small>${esc(s.parsha || '')}</small></a>${['candles', 'kabbalat', 'shalom', 'eshet', 'kiddush', 'kiddushDay', 'hamazon', 'havdalah'].filter((k) => PATHS[S.nusach][k]).map((k) => `<a href="#read/${k}"><span>${k === 'candles' ? 'סדר הדלקת נרות שבת' : LABELS[k]}</span></a>`).join('')}</div>`;
 }
 
 function vSettings() {
@@ -464,18 +627,38 @@ function vSettings() {
   <section><h3>מיקום</h3><div class="card pad"><p id="locline">${l.isDefault ? 'נתניה (ברירת מחדל)' : esc(l.name) + ' · ' + l.lat.toFixed(3) + ', ' + l.lon.toFixed(3)}</p><button class="btn dark" id="locbtn">עדכן לפי המיקום שלי</button><p class="note" id="locmsg">המיקום נשמר רק בטלפון שלך, ומשמש לחישוב הזמנים והמצפן.</p></div></section>
   <section><h3>הדלקת נרות לפני השקיעה</h3><div class="seg four">${[18, 20, 30, 40].map((m) => `<button data-candle="${m}" aria-pressed="${m === S.candle}">${m} דק׳</button>`).join('')}</div></section>
   <section><h3>שימוש בלי רשת</h3><div class="card pad"><p>שחרית, מנחה, ערבית והברכות נשמרים בטלפון אחרי הפתיחה הראשונה. אפשר להוריד הכול מראש.</p><button class="btn dark" id="dl">הורד את התפילות עכשיו</button><p class="note" id="dlmsg"></p></div></section>
-  <section><h3>מקורות</h3><div class="card pad credits"><p>נוסח עדות המזרח: ספריא, רישיון CC0.</p><p>נוסח אשכנז: The Metsudah Siddur, 1981, דרך ספריא, רישיון CC-BY.</p><p>תהילים: מקרא על פי המסורה, דרך ספריא, רישיון CC-BY-SA.</p><p>חישוב הזמנים והלוח העברי: ספריית Hebcal.</p><p>הזמנים מחושבים ועשויים לסטות בדקה או שתיים. במקרה של ספק, להחמיר.</p></div></section>
+  <section><h3>מקורות</h3><div class="card pad credits"><p>נוסח עדות המזרח: ספריא, רישיון CC0.</p><p>נוסח אשכנז: The Metsudah Siddur, 1981, דרך ספריא, רישיון CC-BY.</p><p>תהילים, פרשת השבוע והפטרה: מקרא על פי המסורה, דרך ספריא, רישיון CC-BY-SA.</p><p>חישוב הזמנים והלוח העברי: ספריית Hebcal.</p><p>הזמנים מחושבים ועשויים לסטות בדקה או שתיים. במקרה של ספק, להחמיר.</p></div></section>
   <a class="settings" href="#terms">תנאי שימוש ופרטיות</a>`;
 }
 
-function vTerms() {
+// the terms are the owner's own document, kept as a plain text file beside the app and laid out here
+function termsHtml(lines) {
+  return lines.map((l, i) => {
+    const e = esc(l);
+    if (i === 0) return `<h2>${e}</h2>`;
+    if (/^\d+\.\d+\s/.test(l)) return `<h4>${e}</h4>`;
+    if (/^\d+\.\s/.test(l)) return `<h3>${e}</h3>`;
+    if (l.startsWith('⚬')) return `<p class="li">${esc(l.slice(1).trim())}</p>`;
+    return `<p>${e}</p>`;
+  }).join('');
+}
+async function vTerms() {
   setTab('');
+  view().innerHTML = '<a class="back" href="#settings">חזרה להגדרות</a><p class="muted">טוען…</p>';
+  let TERMS_HE = '<p>לא הצלחתי לטעון את מסמך התנאים. בדוק את החיבור לרשת.</p>', TERMS_EN = '';
+  try {
+    const raw = await fetch('terms.txt').then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); });
+    const lines = raw.split('\n').map((x) => x.trim()).filter(Boolean);
+    const cut = lines.findIndex((x) => x.startsWith('Terms of Use & Privacy Policy'));
+    TERMS_HE = termsHtml(cut < 0 ? lines : lines.slice(0, cut));
+    TERMS_EN = cut < 0 ? '' : termsHtml(lines.slice(cut));
+  } catch (e) { /* message above is shown */ }
   view().innerHTML = `<a class="back" href="#settings">חזרה להגדרות</a>
   <section class="card pad terms">${TERMS_HE}</section>
   <section class="card pad terms"><h3>מקורות הטקסט ושירותים חיצוניים</h3>
   <p class="li">נוסח עדות המזרח: ספריא, רישיון CC0.</p>
   <p class="li">נוסח אשכנז: The Metsudah Siddur, 1981, דרך ספריא, רישיון CC-BY.</p>
-  <p class="li">תהילים: מקרא על פי המסורה, דרך ספריא, רישיון CC-BY-SA.</p>
+  <p class="li">תהילים, פרשת השבוע והפטרה: מקרא על פי המסורה, דרך ספריא, רישיון CC-BY-SA.</p>
   <p class="li">חישוב הזמנים והלוח העברי: ספריית Hebcal.</p>
   <p class="li">טקסט התפילות נטען מאתר ספריא, הגופנים משירות הגופנים של גוגל, והאפליקציה מתארחת ב-Netlify. כמו בכל גלישה, שירותים אלה רואים את כתובת ה-IP של המכשיר בזמן הטעינה.</p></section>
   <section class="card pad terms" dir="ltr" lang="en">${TERMS_EN}</section>`;
@@ -485,7 +668,8 @@ async function downloadAll() {
   const msg = $('#dlmsg'), n = S.nusach;
   try {
     const ix = await getIndex(n);
-    const keys = Object.keys(PATHS[n]).filter((k) => PATHS[n][k] && PATHS[n][k][0] !== '@edot');
+    const keys = Object.keys(PATHS[n]).filter((k) => PATHS[n][k] && PATHS[n][k][0][0] !== '@');
+    if (n === 'edot') { try { await getText('edot', 'Fast Days and Mourning, Mourning'); } catch (e) { /* fetched again on demand */ } }
     if (n === 'ashkenaz') { try { await getText('edot', 'Shabbat Candle Lighting'); } catch (e) { /* fetched again on demand */ } }
     let all = [];
     for (const k of keys) { const node = findNode(ix, PATHS[n][k]); if (node) all = all.concat(leaves(node, PATHS[n][k])); }
@@ -511,12 +695,16 @@ function route() {
   else if (name === 'compass') vCompass();
   else if (name === 'shabbat') vShabbat();
   else if (name === 'tehillim') vTehillim();
+  else if (name === 'tehillim5') vTehillim5();
+  else if (name === 'ps') vPsalms(arg);
+  else if (name === 'parasha') vParasha();
+  else if (name === 'torah') vTorah(arg);
   else if (name === 'settings') vSettings();
   else if (name === 'terms') vTerms();
   else vToday();
 }
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-nusach],[data-btab],[data-size],[data-candle],[data-jump],#locbtn,#dl,#cgo');
+  const t = e.target.closest('[data-nusach],[data-btab],[data-size],[data-candle],[data-jump],#locbtn,#dl,#dlps,#cgo');
   if (!t) return;
   if (t.dataset.nusach) { S.nusach = t.dataset.nusach; route(); }
   else if (t.dataset.btab) vBrachot(t.dataset.btab);
@@ -530,6 +718,7 @@ document.addEventListener('click', (e) => {
     navigator.geolocation.getCurrentPosition((p) => { S.loc = { lat: p.coords.latitude, lon: p.coords.longitude, name: 'המיקום שלך' }; route(); },
       () => { m.textContent = 'לא התקבל אישור למיקום. הזמנים נשארים לפי נתניה.'; }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 6e5 });
   } else if (t.id === 'dl') downloadAll();
+  else if (t.id === 'dlps') downloadPsalms();
   else if (t.id === 'cgo') {
     DeviceOrientationEvent.requestPermission().then((r) => {
       if (r === 'granted') { startCompass(); t.remove(); $('#cstatus').textContent = 'מחזיקים את הטלפון שטוח ומסובבים לאט'; }

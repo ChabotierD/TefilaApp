@@ -1,0 +1,139 @@
+מדיניות שימוש ומדיניות פרטיות – אפליקציית סידור תפילה
+
+עודכן לאחרונה: דצמבר 2026
+בעל האפליקציה ומפעילה: דניאל אורי שבוטיה (להלן: "הבעלים" או "מפעיל האפליקציה").
+
+1. קבלת התנאים והסכמה לשימוש
+
+ברוכים הבאים לאפליקציית סידור התפילה (להלן: "האפליקציה"). עצם ההורדה, ההתקנה או השימוש באפליקציה מהווים הסכמה מלאה ומחייבת לתנאי מסמך זה. אם אינך מסכים לתנאים אלה, אנא הימנע משימוש באפליקציה והסר אותה ממכשירך.
+
+2. מטרת האפליקציה והבהרה הלכתית
+
+⚬ האפליקציה נועדה לספק גישה נוחה לטקסטים של תפילות, ברכות, פרקי תהילים, זמני היום ותכנים נלווים לצורכי לימוד, עיון ותפילה אישית.
+⚬ התכנים באפליקציה מוגשים "כמות שהם" (AS-IS). למרות המאמצים לדיוק בטקסטים, בניקוד, בפיסוק ובחישובי הזמנים, ייתכנו טעויות קולמוס, תקלות טכניות או אי-דיוקים.
+⚬ הבהרה הלכתית: האחריות לבדיקת התאמת השימוש באפליקציה להלכה (כגון בשבתות, חגים, תפילה בציבור או אמירת דברים שבקדושה) חלה על המשתמש בלבד. זמני היום המוצגים באפליקציה הם לנוחות המשתמש בלבד, ואין להסתמך עליהם באופן בלעדי לקביעות הלכתיות מחייבות ללא וידוא מול לוחות וגורמים מוסמכים.
+
+3. זכויות יוצרים וקניין רוחני
+
+⚬ כל הזכויות באפליקציה עצמה – לרבות הקוד, העיצוב, הממשק, הפיצ'רים, הלחצנים, הלוגו והגרפיקה המקורית – שייכות באופן בלעדי לדניאל אורי שבוטיה.
+⚬ טקסטים מסורתיים של תפילות וכתבי קודש הינם נחלת הכלל, אולם העיבוד הדיגיטלי, סידור העמודים, ההתאמות הטכניות והתוספות הייחודיות באפליקציה מוגנים בהתאם לדין.
+⚬ חל איסור להעתיק, לשכפל, להפיץ, למכור, לבצע הנדסה לאחור (Reverse Engineering), לעקוף מנגנוני אבטחה או לעשות שימוש מסחרי באפליקציה או בחלקים ממנה ללא אישור מראש ובכתב מדניאל אורי שבוטיה.
+
+4. התנהלות המשתמש והגבלות שימוש
+
+בעת השימוש באפליקציה, המשתמש מתחייב:
+
+⚬ לעשות שימוש הוגן, חוקי ומכבד באפליקציה.
+⚬ שלא לפגוע בפעילותה התקינה של האפליקציה או בתשתית שלה, ולא לנסות להחדיר קוד זדוני, וירוסים או לבצע פעולות חדירה.
+⚬ שלא להשתמש באפליקציה לכל מטרה בלתי חוקית או פוגענית.
+
+5. מדיניות פרטיות, נתוני מיקום ונתוני שימוש
+
+5.1 נתוני מיקום (לצורך זמני תפילה)
+
+⚬ מטרת השימוש: האפליקציה עשויה לבקש גישה לנתוני המיקום של המכשיר (או לאפשר בחירה ידנית של עיר או יישוב) במטרה לחשב ולהציג זמני היום, זמני כניסת ויציאת שבת וחג, וזמני תפילה המותאמים למיקומו הגיאוגרפי של המשתמש.
+⚬ חישוב מקומי במכשיר וללא שמירה בשרת: חישוב זמני היום והתפילה מתבצע באופן מקומי על גבי מכשיר המשתמש בלבד. נתוני המיקום המדויקים של המשתמש אינם נשלחים, אינם נאספים ואינם נשמרים בשרתים של מפעיל האפליקציה (דניאל אורי שבוטיה), ואינם מועברים לצדדים שלישיים לצורכי מעקב או פרסום.
+⚬ שליטת המשתמש בהרשאות: גישה למיקום מתבצעת אך ורק בכפוף להרשאה שהמשתמש מעניק במערכת ההפעלה של המכשיר. באפשרות המשתמש לבטל או לשנות הרשאה זו בכל עת דרך הגדרות המכשיר, וכן להזין או לבחור עיר באופן ידני ללא הפעלת שירותי מיקום אוטומטיים (ככל שהדבר נתמך באפליקציה).
+
+5.2 נתוני שימוש ונתונים טכניים
+
+⚬ מהם נתוני השימוש: במהלך השימוש באפליקציה עשויים להיאסף או להיווצר נתונים טכניים ואנונימיים/מצרפיים על אופן השימוש באפליקציה, כגון: סוג ודגם המכשיר, גרסת מערכת ההפעלה, גרסת האפליקציה, שפת הממשק או הגדרות תצוגה, וכן יומני שגיאות ודיווחי קריסות (Crash Logs).
+⚬ מטרות העיבוד: נתונים אלה מסייעים למפעיל האפליקציה לשמור על יציבות האפליקציה, לאתר ולתקן תקלות ובאגים ולשפר את חוויית המשתמש.
+⚬ נתונים אישיים: השימוש באפליקציה אינו מחייב מסירת פרטים מזהים (כגון שם מלא, כתובת מגורים או מספר טלפון), אלא אם המשתמש בוחר לפנות ביוזמתו ליצירת קשר.
+
+5.3 שירותים של צדדים שלישיים
+
+⚬ האפליקציה עשויה להסתמך על רכיבים או שירותים טכניים של צדדים שלישיים (כגון חנויות האפליקציות או כלי ניטור תקלות) לצורך הפצה, תפעול ואבטחה. עיבוד מידע באמצעותם כפוף למדיניות הפרטיות של אותם ספקים ולדין החל.
+
+5.4 שמירת מידע וזכויות המשתמש
+
+⚬ מידע טכני נשמר רק למשך התקופה הנדרשת לתפעול תקין של האפליקציה או כנדרש על פי דין. לכל שאלה או בקשה בנוגע לפרטיות באפליקציה, ניתן לפנות אל הבעלים בפרטים המופיעים בסעיף 9.
+
+6. זמינות, עדכונים ושינויים באפליקציה
+
+⚬ מפעיל האפליקציה רשאי מעת לעת לעדכן את האפליקציה, להוסיף או להסיר תכונות, לבצע תחזוקה או להפסיק את פעילות האפליקציה (באופן זמני או קבוע), ללא התחייבות מוקדמת.
+⚬ לא מובטחת זמינות רציפה של האפליקציה ללא הפרעות, באגים או תקלות.
+
+7. הגבלת אחריות
+
+⚬ במידה המרבית המותרת על פי דין, דניאל אורי שבוטיה לא יישא באחריות לכל נזק ישיר, עקיף, תוצאתי או מיוחד שייגרם למשתמש או לצד שלישי עקב שימוש באפליקציה, הסתמכות על התכנים או הזמנים המופיעים בה, או חוסר יכולת להשתמש בה.
+
+8. שינוי המדיניות ודין חל
+
+⚬ מפעיל האפליקציה רשאי לעדכן מסמך זה מעת לעת. הגרסה המעודכנת תיכנס לתוקף עם פרסומה באפליקציה או בערוצים הרשמיים שלה. המשך שימוש באפליקציה לאחר העדכון מהווה הסכמה לתנאים המעודכנים.
+⚬ על מסמך זה ועל כל מחלוקת הנובעת ממנו יחולו דיני מדינת ישראל, וסמכות השיפוט הבלעדית תהיה נתונה לבתי המשפט המוסמכים בישראל.
+
+9. יצירת קשר
+
+לשאלות, הערות, דיווח על תקלות או בקשות בנוגע לאפליקציה, לפרטיות או לתנאי השימוש, ניתן לפנות אל:
+דניאל אורי שבוטיה – Chabotier.photography@gmail.com
+
+Terms of Use & Privacy Policy – Siddur Prayer App
+
+Last Updated: December 2026
+App Owner & Operator: Daniel Ori Chabotier (hereinafter: the "Owner" or "Operator").
+
+1. Acceptance of Terms
+
+Welcome to the Siddur Prayer App (hereinafter: the "App"). By downloading, installing, accessing, or using the App, you agree to be bound by these Terms of Use and Privacy Policy. If you do not agree to these terms, please refrain from using the App and uninstall it from your device.
+
+2. Purpose of the App & Halakhic Disclaimer
+
+⚬ The App is designed to provide convenient access to prayer texts, blessings, Psalms (Tehillim), Halakhic times (Zmanim), and related content for personal prayer, study, and reference.
+⚬ All content in the App is provided on an "AS-IS" basis. While efforts are made to ensure accuracy in texts, vocalization (Nikud), punctuation, and time calculations, typographical errors, technical bugs, or inaccuracies may occur.
+⚬ Halakhic Disclaimer: The user bears sole responsibility for verifying whether using the App aligns with Jewish law (Halakha), including on Shabbat, Jewish holidays, communal prayer, or sacred recitations. The Halakhic times (Zmanim) displayed in the App are for convenience and reference only and should not be relied upon exclusively for binding Halakhic decisions without verification against authoritative sources.
+
+3. Intellectual Property Rights
+
+⚬ All rights, title, and interest in and to the App itself—including its source code, design, user interface, features, graphics, and original logos—are the exclusive property of Daniel Ori Chabotier.
+⚬ Traditional prayer texts and sacred scriptures are in the public domain; however, their digital formatting, layout, technical adaptations, and unique features within the App are protected under applicable copyright laws.
+⚬ You may not copy, reproduce, distribute, sell, reverse engineer, bypass security mechanisms, or commercially exploit the App or any part thereof without prior written permission from Daniel Ori Chabotier.
+
+4. User Conduct & Restrictions
+
+When using the App, you agree to:
+
+⚬ Use the App lawfully, fairly, and respectfully.
+⚬ Not interfere with or disrupt the App's operation or infrastructure, and not introduce malware, viruses, or unauthorized access attempts.
+⚬ Not use the App for any unlawful, harmful, or offensive purpose.
+
+5. Privacy Policy, Location Data & Usage Data
+
+5.1 Location Data (For Prayer & Halakhic Times)
+
+⚬ Purpose of Use: The App may request access to your device's location (or allow manual selection of a city or locality) in order to calculate and display daily Halakhic times (Zmanim), Shabbat and holiday candle-lighting/ending times, and prayer times tailored to your geographic area.
+⚬ Local On-Device Calculation & No Server Storage: All calculations of Halakhic times and prayer schedules are performed locally on your device only. Your precise location data is not transmitted to, collected by, or stored on any servers operated by Daniel Ori Chabotier, nor is it shared with third parties for tracking or advertising purposes.
+⚬ User Permission Control: Location access occurs strictly based on the permission you grant via your device's operating system settings. You may revoke or modify this permission at any time in your device settings, or manually select a city without enabling automatic location services (where supported by the App).
+
+5.2 Usage & Technical Data
+
+⚬ Types of Data: During your use of the App, anonymous or aggregated technical data may be generated or collected, such as device model, operating system version, App version, interface language, display preferences, and error or crash logs.
+⚬ Purpose of Processing: This technical data is used solely to maintain App stability, diagnose and fix technical issues, and improve the overall user experience.
+⚬ Personal Information: Using the App does not require providing personally identifiable information (such as your full name, home address, or phone number), unless you voluntarily contact the Owner for support or inquiries.
+
+5.3 Third-Party Services
+
+⚬ The App may rely on standard third-party platform services (such as the Apple App Store, Google Play Store, or crash-reporting tools) for distribution, functionality, and security. Data processed through such services is governed by their respective privacy policies and applicable laws.
+
+5.4 Data Retention & User Rights
+
+⚬ Technical data is retained only for as long as necessary to ensure proper operation of the App or as required by applicable law. For any privacy-related questions or requests, please contact the Owner using the details in Section 9.
+
+6. Availability, Updates & Modifications
+
+⚬ The Operator reserves the right to update, modify, add, or remove features, perform maintenance, or suspend/discontinue the App (temporarily or permanently) at any time without prior notice.
+⚬ Continuous, uninterrupted, or error-free availability of the App is not guaranteed.
+
+7. Limitation of Liability
+
+⚬ To the maximum extent permitted by applicable law, Daniel Ori Chabotier shall not be liable for any direct, indirect, incidental, consequential, or special damages arising out of or in connection with your use of the App, reliance on any texts or times displayed therein, or inability to access the App.
+
+8. Changes to This Policy & Governing Law
+
+⚬ The Operator may update this document from time to time. The updated version will take effect upon publication within the App or its official channels. Continued use of the App following any changes constitutes acceptance of the updated terms.
+⚬ This document and any dispute arising out of it shall be governed by the laws of the State of Israel, with exclusive jurisdiction vested in the competent courts in Israel.
+
+9. Contact Information
+
+For questions, feedback, bug reports, or inquiries regarding the App, privacy, or these terms, please contact:
+Daniel Ori Chabotier – Chabotier.photography@gmail.com
